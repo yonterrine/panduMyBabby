@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yumi's Star Jar</title>
+<style>
+:root{--ink:#1b1530;--paper:#fff8ec;--red:#e0505a;--blue:#4a8fe0;--yellow:#f5c542;--purple:#9a6ae0;--pink:#f07aa8}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#3a2a66 0%,#1b1530 55%,#120d22 100%) fixed;color:#f3ecff;font-family:Georgia,"Times New Roman",serif;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px}
+h1{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:400;text-align:center;letter-spacing:.5px}
+.sub{color:#b9aedb;font-style:italic;text-align:center;margin:8px 0 22px;max-width:380px;line-height:1.5}
+.jar-wrap{position:relative;width:min(92vw,380px)}
+.lid{width:62%;height:26px;margin:0 auto -2px;border-radius:8px 8px 4px 4px;background:linear-gradient(#d8a45a,#a97732);box-shadow:0 2px 6px rgba(0,0,0,.4);position:relative;z-index:3}
+.neck{width:70%;height:14px;margin:0 auto;border:2px solid rgba(255,255,255,.35);border-bottom:0;border-radius:6px 6px 0 0;background:rgba(255,255,255,.06)}
+.jar{position:relative;height:min(122vw,470px);border:2px solid rgba(255,255,255,.4);border-radius:46px 46px 70px 70px;overflow:hidden;background:linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 30%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.14));box-shadow:inset 0 0 40px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.45)}
+.jar::after{content:"";position:absolute;left:7%;top:8%;width:5%;height:70%;border-radius:20px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none;z-index:2000}
+.jar.shake{animation:shake .7s}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-7px,2px) rotate(-3deg)}30%{transform:translate(8px,-2px) rotate(3deg)}45%{transform:translate(-6px,1px) rotate(-2deg)}60%{transform:translate(6px,-1px) rotate(2deg)}80%{transform:translate(-2px,0) rotate(-1deg)}}
+.star{position:absolute;width:var(--s,26px);height:var(--s,26px);padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45));transition:left .9s ease,top .9s ease,opacity .4s;animation:bob var(--d,3.5s) ease-in-out var(--l,0s) infinite;transform:rotate(var(--r))}
+.star i{display:block;width:100%;height:100%;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 60%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 70%,#000) 52%,var(--c))}
+.star:hover,.star:focus-visible{animation:none;transform:scale(1.7) rotate(var(--r));z-index:3000!important;outline:none}
+.star.read{opacity:.28}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-3px) rotate(var(--r))}}
+.pickers{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px 0 12px;max-width:430px}
+.pick{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--c) 70%,#fff);background:color-mix(in srgb,var(--c) 18%,transparent);color:#fff;font:inherit;font-size:.95rem;cursor:pointer;transition:transform .15s,background .15s}
+.pick:hover{transform:translateY(-2px);background:color-mix(in srgb,var(--c) 38%,transparent)}
+.pick b{width:14px;height:14px;background:var(--c);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.shake-btn{margin-top:6px;padding:10px 22px;border-radius:999px;border:1.5px solid #cbbdf0;background:transparent;color:#e6dcff;font:inherit;cursor:pointer}
+.shake-btn:hover{background:rgba(255,255,255,.1)}
+.count{margin-top:16px;color:#b9aedb;font-size:.9rem}
+.veil{position:fixed;inset:0;background:rgba(10,6,20,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:5000}
+.veil.open{display:flex}
+.note{position:relative;width:100%;max-width:440px;background:var(--paper);color:#3b2d28;border-radius:6px;padding:34px 30px 24px;box-shadow:0 24px 60px rgba(0,0,0,.6);border-top:10px solid var(--c);animation:unfold .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes unfold{from{transform:scale(.3) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.note .when{font-size:.95rem;color:color-mix(in srgb,var(--c) 75%,#000);font-style:italic;margin-bottom:14px}
+.note .msg{font-size:1.2rem;line-height:1.75;max-height:48vh;overflow:auto}
+.note .sig{text-align:right;margin-top:18px;font-style:italic;color:color-mix(in srgb,var(--c) 75%,#000);font-size:1.1rem}
+.note .row{display:flex;gap:10px;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px dashed #d9c9b0}
+.note button{font:inherit;font-size:.9rem;padding:9px 16px;border-radius:999px;cursor:pointer;border:1.5px solid var(--c);background:transparent;color:#3b2d28}
+.note button.main{background:var(--c);color:#fff}
+@media (prefers-reduced-motion:reduce){.star,.jar.shake,.note{animation:none}}
+@media (max-width:420px){.jar-wrap{--s:23px}}
+</style>
+</head>
+<body>
+<h1>Yumi’s Star Jar</h1>
+<p class="sub">250 paper stars, folded just for you, Ndu. Pick one that fits how you feel right now.</p>
+
+<div class="jar-wrap">
+  <div class="lid"></div><div class="neck"></div>
+  <div class="jar" id="jar"></div>
+</div>
+
+<div class="pickers" id="pickers"></div>
+<button class="shake-btn" id="shake">Shake the jar</button>
+<div class="count">Opened <span id="n">0</span> of 250</div>
+
+<div class="veil" id="veil"><div class="note" id="note">
+  <div class="when" id="when"></div>
+  <div class="msg" id="msg"></div>
+  <div class="sig">Yumi 💛</div>
+  <div class="row"><button id="close">Close</button><button class="main" id="again">Another star</button></div>
+</div></div>
+
+<script>
+const RED=`Hey, love. Take a deep breath for me, okay? You don't have to figure everything out right now. Just breathe. I'm here.
+I know you're upset, and that's okay. You're allowed to feel things, too.
+If I could, I'd give you the biggest hug right now and let you stay in it until the world feels a little less frustrating.
+Please don't let one bad moment ruin the beautiful person that you are.
+It's okay to step away, sweetheart. Not everything deserves your energy, especially the things that steal your peace.
+I hope you remember that you don't have to win every argument to prove that you're right.
+Come here, my grumpy little baby. I would give you kisses until that forehead stops looking so wrinkly.
+Whatever happened today, I hope you don't take your anger out on yourself. You deserve kindness, especially from you.
+You can have a bad day without having a bad life. Tomorrow is another chance.
+I wish I could hold your hand right now and remind you that everything will eventually settle down.
+Don't forget to drink some water. Even angry people need hydration, my love. HAHAHA.
+I know things don't always go the way you want them to, but please don't be too hard on yourself.
+You are allowed to be frustrated. Just don't let frustration convince you that you're not doing enough.
+I love you even when you're grumpy, quiet, annoyed, and not in the mood to talk.
+Remember, my love, you and I are on the same team. It's never you against me.
+Take your time. I'll never rush you into being okay.
+Not every problem needs an immediate solution. Sometimes, you just need a little rest.
+I hope you choose peace over proving a point today.
+If the world is being too loud, let yourself have a quiet moment.
+You're not a bad person for feeling angry. What matters is how you choose to handle it.
+I wish I could steal that frown and replace it with a hundred little kisses.
+Please remember that I am someone you can talk to, even when you don't know how to explain what you're feeling.
+You don't have to pretend that everything is fine with me.
+I hope you find the patience to deal with whatever is bothering you.
+One little reminder: I love you more than whatever made you angry today.
+Let's not let temporary feelings make permanent decisions, okay?
+I know you're trying your best, and I hope you give yourself credit for that.
+You can always pause, breathe, and start again.
+I wish I could make your favorite food and sit beside you until your mood gets better.
+My love, your peace matters more than winning a fight with the world.
+It's okay to say, "I'm tired." You don't have to carry everything.
+I hope you never forget that you deserve the same understanding you give other people.
+Don't let someone else's bad attitude change your beautiful heart.
+If today feels unfair, I hope tomorrow treats you more gently.
+Sending you one imaginary forehead kiss. Another one. And another. Okay, one more.
+I may not always know what to say, but I'll always want to understand you.
+You don't need to fix your mood just to make me happy. I love you in every mood.
+I hope you give yourself permission to walk away from things that are no longer worth your energy.
+You're stronger than this frustrating little moment, baby.
+Let's take things one problem at a time. You don't need to fight all your battles at once.
+I hope you remember that being gentle doesn't make you weak.
+I wish I could press a little reset button on your day.
+Whatever you're feeling, please don't forget to be kind to yourself.
+I don't need you to be perfect. I just need you to be you.
+Maybe this is your sign to put your phone down, close your eyes, and rest for a while.
+I hope you never feel like you have to hide your emotions from me.
+Even on days when you're difficult to understand, I'll still try to understand you.
+You deserve a life that doesn't constantly make you feel like you have to be angry to be heard.
+Let the bad moment pass, sweetheart. Don't let it take away your whole day.
+I love you, angry little star. Now unclench your jaw, relax your shoulders, and come get your kiss.`;
+
+const BLUE=`Hey, baby. I wish I could be there to hug you right now. Since I can't, please imagine my arms wrapped tightly around you.
+You don't have to be happy all the time. Even the sun hides behind the clouds sometimes.
+I know life can be heavy, but you don't have to carry everything alone.
+If nobody has told you today, I'm proud of you. Even for the little things you think don't matter.
+Please don't mistake a difficult chapter for a difficult life. Your story isn't over yet.
+I wish I could collect all the sadness in your heart and throw it somewhere far away.
+It's okay to cry, my love. You don't become any less of a person just because you have tears in your eyes.
+You are not falling behind. You're simply living your own timeline.
+I hope you know that you are loved even on the days when you don't feel lovable.
+If today all you managed to do was survive, then I'm still proud of you.
+I wish I could make you your favorite drink, fix your hair, and kiss your forehead until you smile.
+Please remember that you are not a burden for needing comfort.
+You deserve happiness that doesn't come with conditions.
+I hope you never feel like you have to earn my love by being productive or successful.
+You're allowed to have days when you don't feel like yourself.
+I may not be able to erase your problems, but I can promise to listen whenever you need someone.
+One day, you'll look back and realize how much strength it took to get through this.
+Don't give up on yourself, okay? I still have so many beautiful memories I want to make with you.
+If your heart feels tired, let it rest. You don't always have to be strong.
+I hope you know that even your quietest moments are worth staying for.
+You make my world better just by existing in it.
+If I could turn into a blanket, I'd wrap myself around you and keep you warm all day.
+You are somebody's favorite person. In case you forgot, that somebody is me.
+I hope you stop measuring your worth through the things you haven't achieved yet.
+You're doing better than you think, sweetheart.
+Please don't let today's sadness convince you that tomorrow won't be beautiful.
+I wish I could sit beside you without saying anything, just so you know you're not alone.
+You don't have to explain your sadness perfectly for me to care.
+Even when you feel lost, I hope you remember that you have a home in my heart.
+I love the person you are, not just the person you are trying to become.
+You deserve soft mornings, peaceful nights, and a heart that doesn't feel so heavy.
+If you need to disappear from the world for a little while, please don't disappear from yourself.
+I hope you find little reasons to smile today, even if they're as silly as my jokes.
+You're not a disappointment. You're a human being learning how to live.
+I wish I could kiss every worry away from your forehead.
+You don't have to solve your entire future tonight.
+I'm glad you're here. The world is a little more wonderful because you exist.
+Please be patient with yourself. You're growing, even when you can't see it.
+I hope you know that you can always come home to me, even if it's just through a phone call.
+Your feelings are valid, and you deserve to be heard.
+I wish I could give you a thousand hugs, one for every time life made you feel small.
+You're still my favorite person, even when you're having your worst day.
+Don't forget to notice how far you've come. You've survived every difficult day so far.
+I hope tomorrow brings you something that makes your heart feel lighter.
+You don't need to have everything figured out to be worthy of love.
+If I could pause time, I'd give you a whole day to breathe, sleep, eat, and feel okay again.
+I'm not only here for your smiles. I want to be here for your tears, too.
+Please don't be afraid of starting over. Some beautiful things begin with a fresh start.
+No matter how dark your day gets, there will always be a little light waiting for you.
+I love you, my favorite human. Please stay gentle with yourself. You're precious to me.`;
+
+const YELLOW=`LOOK AT YOU BEING HAPPY! I hope you know how handsome you are when you smile.
+I wish I could see your face right now. I bet your smile is making my whole universe brighter.
+Whatever made you happy today, I hope it happens a hundred more times.
+Your happiness is one of my favorite things in this world.
+Please keep smiling like that. It's one of my favorite views.
+I hope this moment becomes one of those memories you'll randomly smile about years from now.
+If happiness had a face, I think it would look a little like you.
+Congratulations, baby! Whatever good thing happened, I'm celebrating with you from wherever I am.
+I hope you never run out of reasons to be excited about life.
+You deserve every little bit of happiness coming your way.
+I wish I could bottle up your laughter and keep it forever.
+I hope you know that seeing you succeed makes me feel like I'm winning, too.
+This is your reminder to enjoy the moment instead of worrying about what comes next.
+I love seeing you excited about the things you love. Never lose that spark.
+Smile a little wider, baby. The world looks prettier when you do.
+I hope today gives you another reason to believe that life can be wonderful.
+If I were there, I'd probably be smiling at you more than whatever you're celebrating.
+You're allowed to be proud of yourself. Don't make your achievements smaller just because they seem small to others.
+I hope you get a million more moments like this.
+Your joy is contagious. I hope you spread it everywhere you go.
+I wish I could teleport just to celebrate with you and steal a kiss.
+You make even ordinary days feel special to me.
+I hope you never forget how deserving you are of good things.
+Keep chasing the things that make your eyes sparkle.
+I hope your heart feels as warm as the sunshine today.
+You did it, baby! Whatever it is, I'm so proud of you.
+If this is a good day, let's make it an even better one. Treat yourself!
+I hope you never feel guilty for being happy when life is going well.
+Here's a little star to remind you that you are my sunshine, too.
+I love the way you light up when you talk about something you're passionate about.
+May your happiness be loud, your worries be quiet, and your food always be delicious.
+I hope you get to experience this kind of happiness in every season of your life.
+If I could make a wish right now, it would be for you to feel this happy more often.
+You're so cute when you're excited. I hope you know that.
+Don't forget to take pictures of the moments that make you happy.
+I hope life surprises you with beautiful things when you least expect them.
+Whatever you're celebrating, just know that your personal cheerleader is always cheering for you. ME!
+You deserve a standing ovation for simply being the wonderful person you are.
+May your coffee be sweet, your day be sunny, and your heart be full.
+I hope you always find something worth looking forward to.
+If I could, I'd put a little crown on your head because you're my favorite boy.
+Happiness looks really good on you, sweetheart.
+Here's a reminder to laugh until your stomach hurts and enjoy every second of it.
+I hope your dreams keep getting bigger and your reasons to smile keep multiplying.
+I wish I could dance around with you right now, even if neither of us knows how to dance.
+You deserve a life filled with little adventures and big reasons to smile.
+I hope this is just one of many beautiful days waiting for you.
+Don't forget to share some of that happiness with me. I want to hear ALL about it!
+Seeing you happy makes me want to fall in love with you all over again.
+Keep that smile, my love. I'll spend a lifetime finding reasons to put it there.`;
+
+const PURPLE=`It's okay to be scared, baby. Being brave doesn't mean you're never afraid. It means you keep going despite the fear.
+Whatever happens, we'll take things one step at a time.
+You don't have to know the entire way forward. Just take the next little step.
+I believe in you, even on the days when you struggle to believe in yourself.
+You're allowed to be uncertain about the future. None of us has everything figured out.
+I hope you remember that you have survived things you once thought you couldn't.
+If the future scares you, let's face it one day at a time.
+You don't have to be fearless to be capable of amazing things.
+I wish I could hold your hand and remind you that we're going to figure things out.
+You're not alone in this, sweetheart. You have someone who genuinely wants to see you succeed.
+It's okay to ask for help. You don't have to prove that you can do everything by yourself.
+I hope you never let fear convince you that you're incapable.
+Even the smallest step forward is still progress.
+You don't need to have a perfect plan. Sometimes, you just need the courage to begin.
+Whatever challenge is waiting for you, I hope you face it knowing how much potential you have.
+If you fail, I'll still be proud of you for trying.
+Remember that your mistakes are lessons, not permanent labels.
+You're allowed to take a different path if the first one doesn't work out.
+I hope you find the courage to trust yourself a little more today.
+The unknown is scary, but it can also hold beautiful surprises.
+I wish I could be your little pocket-sized source of courage.
+You don't need to compare your journey with anyone else's.
+I know you have so many dreams, and I hope you never stop believing they're possible.
+Take a deep breath. You're here, you're trying, and that's already something.
+You are more capable than your anxious thoughts want you to believe.
+Even if things don't go as planned, it doesn't mean everything is ruined.
+I hope you remember that asking questions doesn't make you weak.
+You can always begin again. There is no shame in starting over.
+I will never laugh at the things that scare you. I want to understand them.
+You deserve to feel safe enough to be vulnerable.
+The future is not something you need to conquer all at once.
+I hope you don't let one scary possibility stop you from experiencing a thousand beautiful possibilities.
+If you need someone to remind you of your strength, I'll happily do it a million times.
+You're not behind. You're becoming.
+It's okay if your confidence shakes sometimes. You can still move forward.
+I hope you trust that even when things are uncertain, you are still worthy of good things.
+You don't need to be the strongest person every single day.
+I hope you never forget how many difficult situations you've already made it through.
+Whatever you're facing, I hope you know that you don't have to face it with a perfect smile.
+Take your time, baby. There's no deadline for becoming the person you want to be.
+If the road gets difficult, remember why you started.
+I believe in your dreams, your abilities, and the person you're growing into.
+You can be scared and still be excited. You can be nervous and still be ready.
+I hope you never underestimate what one brave decision can change.
+When you feel like giving up, remember that you don't have to finish everything today.
+You're allowed to rest before trying again.
+No matter how uncertain life becomes, I hope you never lose faith in yourself.
+I can't promise that everything will be easy, but I hope you always remember that you are loved.
+If I could give you anything, it would be the ability to see yourself through my eyes: capable, wonderful, and worth believing in.
+Go on, my brave boy. The world is big, your dreams are bigger, and I'll always be cheering for you.`;
+
+const PINK=`In case you haven't heard it today, I love you. Not just a little, but in all the ways I know how.
+You're my favorite notification, my favorite person, and my favorite part of an ordinary day.
+If I had to choose someone all over again, I'd still choose you. A thousand times.
+I hope you know that my heart does a little happy dance whenever I see your name on my screen.
+You're the person I want to tell all my random thoughts to, even the ones that make absolutely no sense.
+I love your smile, your laugh, your voice, and all the little things you probably don't even notice about yourself.
+Sometimes I look at you and think, "Wow, I really get to love this person."
+You're my favorite kind of beautiful.
+If kisses were stars, I'd give you the entire galaxy.
+I don't need a perfect love story. I just want a real one with you.
+I hope you never question how special you are to me.
+You're the person I want beside me when life is exciting and when it's boring.
+I love you in the little moments: the random conversations, silly jokes, and quiet afternoons.
+If I could write your name in the sky, I'd probably run out of stars.
+I want to be someone you can laugh with, cry with, grow with, and be completely yourself around.
+I love the way you make ordinary things feel memorable.
+You are my favorite plot twist.
+I hope we get to grow old enough to laugh about all the silly things we do today.
+I want more random dates, more pictures, more hugs, and more memories with you.
+If loving you were a hobby, I'd be the most dedicated person alive.
+You're not just someone I love. You're someone I'm grateful to have met.
+I wish I could put my heart in your hands so you could see just how much space you occupy inside it.
+Every version of you deserves love, including the ones you're still figuring out.
+You're my favorite hello and my hardest goodbye.
+I hope you always feel appreciated, respected, and adored when you're with me.
+I love you even when you're sleepy, messy-haired, and looking like you just fought your pillow.
+I would choose a thousand ordinary days with you over one perfect day with anyone else.
+You make me excited about the little things, like seeing you, hearing your voice, and planning our next date.
+I hope we never stop being silly together.
+If I could relive one thing, I'd choose the moments when I first realized I was falling for you.
+You're my favorite person to annoy. Congratulations, it's a lifetime position.
+I hope you know that I'm not just in love with the good days. I want to love you through the growing days, too.
+You're a little piece of happiness that life gave me, and I'll never stop being thankful for you.
+I want to know every version of you: the younger you, the present you, and the future you.
+I hope we get to celebrate a hundred more anniversaries together.
+I love how you exist in my thoughts even when we're doing completely different things.
+You're the person I'd share my last bite of dessert with. That's serious love.
+I hope I make you feel as special as you make me feel.
+My heart has a favorite person, and it's you. Always you.
+If we were stars, I'd want us to be in the same constellation forever.
+I love you beyond the cute messages, the dates, and the gifts. I love you in the everyday things.
+I want to be your safe place, not another thing you have to worry about.
+You make me want to become a better person, not because you ask me to, but because loving you makes me want to grow.
+I hope we never run out of stories to tell each other.
+I want to keep choosing you, even when life gets busy and everything becomes a little complicated.
+You're my favorite person to do absolutely nothing with.
+I hope you feel loved in all the ways that matter to you, not just the ways I know how to show it.
+If I could give you one thing, it would be the ability to see just how wonderful you are.
+Thank you for being part of my life. I don't think you understand how much that means to me.
+And if you ever wonder how much I love you, just look at this jar. I folded 250 little stars because one big "I love you" never felt enough.`;
+
+const C={
+  red:{hex:'#e0505a',btn:"I'm mad",when:"Read this when you're mad",msgs:RED.split('\n')},
+  blue:{hex:'#4a8fe0',btn:"I'm sad",when:"Read this when you're sad",msgs:BLUE.split('\n')},
+  yellow:{hex:'#f5c542',btn:"I'm happy",when:"Read this when you're happy",msgs:YELLOW.split('\n')},
+  purple:{hex:'#9a6ae0',btn:"I'm scared",when:"Read this when you're scared",msgs:PURPLE.split('\n')},
+  pink:{hex:'#f07aa8',btn:"I need love",when:"Read this when you want to feel loved",msgs:PINK.split('\n')}
+};
+
+const jar=document.getElementById('jar'),stars=[];
+let opened=0,current=null;
+
+function place(el){
+  const top=14+Math.pow(Math.random(),.7)*76;
+  el.style.left=(3+Math.random()*86)+'%';
+  el.style.top=top+'%';
+  el.style.zIndex=Math.floor(top);
+  el.style.setProperty('--r',(Math.random()*90-45)+'deg');
+}
+
+Object.entries(C).forEach(([k,v])=>{
+  v.msgs.forEach((m,i)=>{
+    const b=document.createElement('button');
+    b.className='star';
+    b.setAttribute('aria-label',v.btn+' star');
+    b.style.setProperty('--c',v.hex);
+    b.style.setProperty('--d',(2.6+Math.random()*2)+'s');
+    b.style.setProperty('--l',(-Math.random()*4)+'s');
+    b.innerHTML='<i></i>';
+    place(b);
+    b.onclick=()=>show(k,i);
+    jar.appendChild(b);
+    stars.push({k,i,el:b,read:false});
+  });
+});
+
+const pickers=document.getElementById('pickers');
+Object.entries(C).forEach(([k,v])=>{
+  const b=document.createElement('button');
+  b.className='pick';b.style.setProperty('--c',v.hex);
+  b.innerHTML='<b></b>'+v.btn;
+  b.onclick=()=>pickRandom(k);
+  pickers.appendChild(b);
+});
+
+function pickRandom(k){
+  let pool=stars.filter(s=>s.k===k&&!s.read);
+  if(!pool.length)pool=stars.filter(s=>s.k===k);
+  const s=pool[Math.floor(Math.random()*pool.length)];
+  show(s.k,s.i);
+}
+
+function show(k,i){
+  const s=stars.find(x=>x.k===k&&x.i===i);
+  if(!s.read){s.read=true;s.el.classList.add('read');opened++;document.getElementById('n').textContent=opened}
+  current=k;
+  const note=document.getElementById('note');
+  note.style.setProperty('--c',C[k].hex);
+  document.getElementById('when').textContent=C[k].when;
+  document.getElementById('msg').textContent=C[k].msgs[i];
+  const v=document.getElementById('veil');
+  v.classList.remove('open');void v.offsetWidth;v.classList.add('open');
+}
+
+const veil=document.getElementById('veil');
+const closeNote=()=>veil.classList.remove('open');
+document.getElementById('close').onclick=closeNote;
+document.getElementById('again').onclick=()=>pickRandom(current);
+veil.onclick=e=>{if(e.target===veil)closeNote()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNote()});
+
+document.getElementById('shake').onclick=()=>{
+  jar.classList.remove('shake');void jar.offsetWidth;jar.classList.add('shake');
+  stars.forEach(s=>place(s.el));
+};
+</script>
+</body>
+</html>
